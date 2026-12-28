@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#07090f">
+  <title>DJAY AI PRO — Offline Studio &amp; Box</title>
+  <link rel="icon" href="data:,">
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root{--bg:#07090f;--panel:#111724;--line:#29344b;--text:#f4f7ff;--muted:#92a0b8;--a:#00e5ff;--b:#ff9d2e;--green:#35d399;--red:#ff4d6d}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent} body{margin:0;color:var(--text);font-family:Inter,system-ui,sans-serif;background:radial-gradient(circle at 15% 0%,#13213a,transparent 38%),radial-gradient(circle at 85% 0%,#2b1911,transparent 38%),var(--bg);min-height:100vh}
+    button,input,select{font:inherit} button{cursor:pointer}.hidden{display:none!important}
+    .app{max-width:1500px;margin:auto;padding:10px}.topbar,.panel{background:rgba(16,22,36,.96);border:1px solid var(--line);border-radius:14px}.topbar{position:sticky;top:8px;z-index:20;padding:9px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 10px 30px #0007}
+    .brand{font-weight:950;white-space:nowrap}.brand i{display:inline-block;width:11px;height:11px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 0 12px var(--a)}.badge{color:var(--green);font-size:10px;border:1px solid #258c6a;padding:3px 7px;border-radius:99px}
+    .controls{display:flex;gap:5px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#1a2233;color:white;border-radius:9px;padding:7px 9px;font-weight:800;font-size:11px}.btn:active{transform:scale(.96)}.btn.on{border-color:var(--green);color:var(--green);background:#10251f}
+    .grid{display:grid;grid-template-columns:minmax(300px,1fr) 300px minmax(300px,1fr);gap:10px;margin-top:10px}.panel{padding:12px}.deck-a{border-top:3px solid var(--a)}.deck-b{border-top:3px solid var(--b)}
+    .head{display:flex;justify-content:space-between;gap:8px}.label{font-size:10px;font-weight:950;color:var(--a);letter-spacing:1px}.deck-b .label{color:var(--b)}.title{font-weight:900;margin-top:3px}.sub{color:var(--muted);font-size:11px}.bpm{text-align:right;color:var(--a);font-size:20px;font-weight:950}.deck-b .bpm{color:var(--b)}
+    .wave{height:55px;background:#070a10;border:1px solid var(--line);border-radius:9px;margin:9px 0;overflow:hidden}.wave canvas{width:100%;height:100%}
+    .deckrow{display:flex;align-items:center;justify-content:center;gap:10px}.pitch{width:58px;text-align:center;color:var(--muted);font-size:9px}.pitch input{width:120px;height:20px;transform:rotate(-90deg);margin:48px -31px}
+    .platter{width:210px;height:210px;max-width:55vw;max-height:55vw;aspect-ratio:1;border-radius:50%;border:4px solid #263149;background:repeating-radial-gradient(circle,#151925 0 2px,#090b11 3px 5px);position:relative;touch-action:none;box-shadow:inset 0 0 24px #000,0 0 18px #0008}.deck-a .platter{border-color:#00e5ff77}.deck-b .platter{border-color:#ff9d2e77}
+    .platter:after{content:"";position:absolute;width:42%;height:42%;left:29%;top:29%;border-radius:50%;border:3px solid #090b11;background:linear-gradient(135deg,var(--a),#153b78)}.deck-b .platter:after{background:linear-gradient(135deg,var(--b),#71300e)}.marker{position:absolute;width:4px;height:24px;border-radius:4px;background:white;left:50%;top:7px;z-index:3;box-shadow:0 0 7px white}.spindle{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5px;border-radius:50%;background:#dbe4ef;z-index:4}
+    .transport{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:6px;margin:9px 0}.transport button{border:1px solid var(--line);border-radius:9px;padding:10px 4px;background:#171e2d;color:white;font-weight:950}.transport .play{background:var(--a);color:#041016}.deck-b .transport .play{background:var(--b);color:#160900}.transport .running{filter:brightness(1.15);box-shadow:0 0 14px #00e5ff55}
+    .mini{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px}.mini .btn{padding:6px 2px;font-size:10px}
+    .mixer{display:flex;flex-direction:column;justify-content:space-between;gap:10px}.mixer h3{margin:0;text-align:center;color:var(--muted);font-size:11px}.stems{display:grid;grid-template-columns:1fr 1fr;gap:5px}.stemcol{display:grid;gap:5px}.stem{border:1px solid var(--line);background:#090d16;color:white;border-radius:8px;padding:6px;font-size:10px;font-weight:900}.stem.on.a{border-color:var(--a);color:var(--a);background:#092333}.stem.on.b{border-color:var(--b);color:var(--b);background:#33200c}
+    .eq{display:grid;grid-template-columns:1fr 1fr;gap:7px}.eqbox{background:#090d16;border:1px solid var(--line);border-radius:9px;padding:7px}.eqrow{display:flex;flex-direction:column;font-size:9px;color:var(--muted)}input[type=range]{accent-color:var(--a)}.deck-b input[type=range]{accent-color:var(--b)}
+    .faders{display:flex;justify-content:center;gap:35px}.ch{display:flex;flex-direction:column;align-items:center;font-size:9px;color:var(--muted)}.ch input{width:120px;height:20px;transform:rotate(-90deg);margin:48px -31px}.xf{background:#090d16;border:1px solid var(--line);border-radius:10px;padding:8px}.xf .labels{display:flex;justify-content:space-between;font-size:9px;font-weight:950}.xf input{width:100%}
+    .bottom{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.pads{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pad{height:58px;border:1px solid var(--line);border-radius:10px;background:#192238;color:white;font-weight:900;font-size:10px}.pad:active{border-color:var(--a);box-shadow:0 0 12px #00e5ff66}.search{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:#080b12;color:white}.sfx{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:7px;max-height:180px;overflow:auto}.sfxbutton{border:1px solid var(--line);border-radius8px;border-radius:8px;background:#151b29;color:white;font-size:9px;padding:7px 3px}
+    .crate{max-height:230px;overflow:auto}.track{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);background:#090d16;border-radius:9px;margin-bottom:5px;padding:7px}.trackname{font-size:11px;font-weight:900}.tracksub{font-size:9px;color:var(--muted)}.load{display:flex;gap:4px}.load button{padding:5px 8px}
+    .toast{position:fixed;z-index:50;left:50%;bottom:18px;transform:translateX(-50%);background:#101522;border:1px solid var(--a);border-radius:99px;padding:9px 15px;font-weight:900;font-size:11px;opacity:0;transition:.2s}.toast.show{opacity:1}
+    @media(max-width:1050px){.grid{grid-template-columns:1fr}.mixer{order:-1}.bottom{grid-template-columns:1fr}.topbar{position:relative}.platter{width:190px;height:190px}.sfx{grid-template-columns:repeat(4,1fr)}}@media(max-width:520px){.grid{gap:7px}.platter{width:155px;height:155px}.transport button{padding:8px 2px}.controls .btn{padding:6px}.bottom{gap:7px}.sfx{grid-template-columns:repeat(3,1fr)}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><i></i> DJAY AI PRO <span class="badge">OFFLINE READY</span></div>
+    <div class="controls">
+      <button class="btn" id="install" hidden>INSTALL</button><button class="btn" id="viewAll">ALL</button><button class="btn" id="viewDecks">DECKS</button><button class="btn" id="viewBox">FX &amp; BOX</button><button class="btn" id="record">REC</button>
+    </div>
+  </header>
+  <main>
+    <section class="grid" id="decks">
+      <section class="panel deck-a">
+        <div class="head"><div><div class="label">DECK A • CYAN</div><div class="title" id="title-a">Dancehall Fire 99</div><div class="sub" id="artist-a">Built-in offline riddim</div></div><div><div class="bpm" id="bpm-a">99.0</div><div class="sub">BPM</div></div></div>
+        <div class="wave"><canvas id="wave-a"></canvas></div>
+        <div class="deckrow"><div class="platter" id="platter-a"><span class="marker"></span><span class="spindle"></span></div><div class="pitch">PITCH<br><input type="range" id="pitch-a" min="-20" max="20" value="0" step=".5"><b id="pitchv-a">0%</b></div></div>
+        <div class="transport"><button class="play" id="play-a">▶ PLAY</button><button id="cue-a">CUE</button><button id="sync-a">SYNC</button><button id="pull-a">⟲ PULL</button></div>
+        <label class="btn" style="display:block;text-align:center;color:var(--a)">LOAD AUDIO A<input type="file" accept="audio/*" hidden class="file-a"></label>
+        <div class="mini"><button class="btn jump-a" data-b="-4">-4</button><button class="btn jump-a" data-b="-1">-1</button><button class="btn jump-a" data-b="1">+1</button><button class="btn jump-a" data-b="4">+4</button></div>
+      </section>
+      <section class="panel mixer">
+        <h3>NEURAL MIX &amp; CROSSFADER</h3>
+        <div class="stems"><div class="stemcol"><button class="stem on a stem-a" data-stem="drums">A DRUMS</button><button class="stem on a stem-a" data-stem="bass">A BASS</button><button class="stem on a stem-a" data-stem="music">A MUSIC</button></div><div class="stemcol"><button class="stem on b stem-b" data-stem="drums">B DRUMS</button><button class="stem on b stem-b" data-stem="bass">B BASS</button><button class="stem on b stem-b" data-stem="music">B MUSIC</button></div></div>
+        <div class="eq"><div class="eqbox"><div class="eqrow">HIGH A<input class="eq-a" data-band="high" type="range" min="-24" max="6" value="0"></div><div class="eqrow">MID A<input class="eq-a" data-band="mid" type="range" min="-24" max="6" value="0"></div><div class="eqrow">LOW A<input class="eq-a" data-band="low" type="range" min="-24" max="6" value="0"></div></div><div class="eqbox"><div class="eqrow">HIGH B<input class="eq-b" data-band="high" type="range" min="-24" max="6" value="0"></div><div class="eqrow">MID B<input class="eq-b" data-band="mid" type="range" min="-24" max="6" value="0"></div><div class="eqrow">LOW B<input class="eq-b" data-band="low" type="range" min="-24" max="6" value="0"></div></div></div>
+        <div class="faders"><div class="ch">VOL A<input id="vol-a" type="range" min="0" max="1" step=".01" value=".9"></div><div class="ch">VOL B<input id="vol-b" type="range" min="0" max="1" step=".01" value=".9"></div></div>
+        <div class="xf"><div class="labels"><span style="color:var(--a)">A</span><span>CROSSFADER</span><span style="color:var(--b)">B</span></div><input id="xf" type="range" min="0" max="1" step=".01" value=".5"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:5px"><button class="btn cfmode on" data-mode="smooth">SMOOTH</button><button class="btn cfmode" data-mode="cut">CUT</button><button class="btn" id="autofade">AUTO FADE</button></div></div>
+      </section>
+      <section class="panel deck-b">
+        <div class="head"><div><div class="label">DECK B • GOLD</div><div class="title" id="title-b">Afro-Fusion 104</div><div class="sub" id="artist-b">Built-in offline riddim</div></div><div><div class="bpm" id="bpm-b">104.0</div><div class="sub">BPM</div></div></div>
+        <div class="wave"><canvas id="wave-b"></canvas></div>
+        <div class="deckrow"><div class="pitch">PITCH<br><input type="range" id="pitch-b" min="-20" max="20" value="0" step=".5"><b id="pitchv-b">0%</b></div><div class="platter" id="platter-b"><span class="marker"></span><span class="spindle"></span></div></div>
+        <div class="transport"><button class="play" id="play-b">▶ PLAY</button><button id="cue-b">CUE</button><button id="sync-b">SYNC</button><button id="pull-b">⟲ PULL</button></div>
+        <label class="btn" style="display:block;text-align:center;color:var(--b)">LOAD AUDIO B<input type="file" accept="audio/*" hidden class="file-b"></label>
+        <div class="mini"><button class="btn jump-b" data-b="-4">-4</button><button class="btn jump-b" data-b="-1">-1</button><button class="btn jump-b" data-b="1">+1</button><button class="btn jump-b" data-b="4">+4</button></div>
+      </section>
+    </section>
+    <section class="bottom" id="box">
+      <div class="panel"><h3 style="margin:0 0 8px;font-size:12px">DJ'S BOX — SOUNDBOARD</h3><div class="pads" id="pads"></div><input id="sfxsearch" class="search" style="margin-top:7px" placeholder="Search sound effects..."><div class="sfx" id="sfx"></div></div>
+      <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0;font-size:12px">CRATE / PHONE LIBRARY</h3><label class="btn" style="color:var(--green)">+ ADD SONGS<input id="files" type="file" accept="audio/*" multiple hidden></label></div><div class="crate" id="crate"></div></div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
+let ac,master,recDest,recorder,chunks=[],recording=false,xfMode='smooth';
+const tracks=[
+ {id:'r1',title:'Dancehall Fire 99',artist:'Built-in Offline Riddim',bpm:99,genre:'DANCEHALL',style:'dancehall'},
+ {id:'r2',title:'Afro-Fusion 104',artist:'Built-in Offline Riddim',bpm:104,genre:'AFROBEAT',style:'afro'},
+ {id:'r3',title:'Trap Bashment 140',artist:'Built-in Offline Riddim',bpm:140,genre:'TRAP',style:'trap'},
+ {id:'r4',title:'Reggae Dub 82',artist:'Built-in Offline Riddim',bpm:82,genre:'REGGAE',style:'dub'},
+ {id:'r5',title:'Club House 124',artist:'Built-in Offline Riddim',bpm:124,genre:'HOUSE',style:'house'}];
+const decks={a:{track:tracks[0],playing:false,pitch:0,position:0,rotation:0,buffer:null,source:null,timer:null,step:0,stems:{drums:true,bass:true,music:true},nodes:null,vol:.9},b:{track:tracks[1],playing:false,pitch:0,position:0,rotation:0,buffer:null,source:null,timer:null,step:0,stems:{drums:true,bass:true,music:true},nodes:null,vol:.9}};
+function init(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext);master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);recDest=ac.createMediaStreamDestination();master.connect(recDest);['a','b'].forEach(setup)}if(ac.state==='suspended')ac.resume()}
+function setup(id){const d=decks[id],gain=ac.createGain(),cross=ac.createGain(),high=ac.createBiquadFilter(),mid=ac.createBiquadFilter(),low=ac.createBiquadFilter();high.type='highshelf';high.frequency.value=3200;mid.type='peaking';mid.frequency.value=1000;low.type='lowshelf';low.frequency.value=250;high.connect(mid).connect(low).connect(gain).connect(cross).connect(master);d.nodes={gain,cross,high,mid,low};crossfader()}
+function toast(s){let t=$('#toast');t.textContent=s;t.classList.add('show');clearTimeout(t.t);t.t=setTimeout(()=>t.classList.remove('show'),2200)}
+function crossfader(){if(!ac)return;const x=+$('#xf').value;let ga=Math.cos(x*Math.PI/2),gb=Math.sin(x*Math.PI/2);if(xfMode==='cut'){ga=x>.92?0:1;gb=x<.08?0:1}if(decks.a.nodes)decks.a.nodes.cross.gain.value=ga;if(decks.b.nodes)decks.b.nodes.cross.gain.value=gb}
+function synth(id){const d=decks[id];if(!d.playing||d.buffer)return;const t=ac.currentTime,s=d.step++%16,p=d.track.style,step=(60000/(d.track.bpm*(1+d.pitch/100))/4)/1000,kick=(p==='dancehall'&&(s===0||s===8))||(p==='afro'&&(s===0||s===6||s===10))||(p==='trap'&&(s===0||s===7||s===10))||(p==='dub'&&s===8)||(p==='house'&&s%4===0),snare=(p==='dancehall'&&(s===3||s===11))||(p==='afro'&&(s===4||s===12))||(p==='trap'&&(s===4||s===12))||(p==='dub'&&s===8)||(p==='house'&&(s===4||s===12));
+ if(d.stems.drums&&kick){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(d.nodes.gain);o.start(t);o.stop(t+.26)}
+ if(d.stems.drums&&snare){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(220,t);g.gain.setValueAtTime(.32,t);g.gain.exponentialRampToValueAtTime(.001,t+.11);o.connect(g).connect(d.nodes.gain);o.start(t);o.stop(t+.12)}
+ if(d.stems.bass&&(s===0||s===6||s===10)){const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=id==='a'?55:65.4;g.gain.setValueAtTime(.38,t);g.gain.exponentialRampToValueAtTime(.001,t+.24);o.connect(g).connect(d.nodes.gain);o.start(t);o.stop(t+.25)}
+ if(d.stems.music&&s%4===2){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=id==='a'?261.6:293.7;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.13);o.connect(g).connect(d.nodes.gain);o.start(t);o.stop(t+.14)}
+ d.position+=step/1000;d.timer=setTimeout(()=>synth(id),step)}
+function fx(type,vol=.3){init();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.connect(g).connect(master);const map={airhorn:[440,.5,'sawtooth'],laser:[1400,.28,'sawtooth'],siren:[650,.45,'square'],subdrop:[120,.7,'sine'],scratch:[300,.12,'sawtooth'],snare:[240,.12,'triangle'],rewind:[700,.35,'triangle'],kick:[150,.18,'sine']};let[m,d,wave]=map[type]||map.kick;o.type=wave;o.frequency.setValueAtTime(m,t);if(type==='laser'||type==='rewind')o.frequency.exponentialRampToValueAtTime(type==='laser'?90:50,t+d);if(type==='subdrop')o.frequency.exponentialRampToValueAtTime(28,t+d);if(type==='scratch')o.frequency.linearRampToValueAtTime(680,t+d/2);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d+.02)}
+function loadTrack(t,id){init();const d=decks[id];stop(id);d.track=t=d.track||t;d.buffer=t.buffer||null;d.pitch=0;d.position=0;$(`#title-${id}`).textContent=t.title;$(`#artist-${id}`).textContent=t.artist;$(`#bpm-${id}`).textContent=t.bpm.toFixed(1);$(`#pitch-${id}`).value=0;$(`#pitchv-${id}`).textContent='0%';drawWave(id);toast(`Loaded ${t.title} on Deck ${id.toUpperCase()}`)}
+function start(id){init();const d=decks[id];if(d.playing)return;d.playing=true;$(`#play-${id}`).classList.add('running');$(`#play-${id}`).textContent='⏸ PAUSE';if(d.buffer){const s=ac.createBufferSource();s.buffer=d.buffer;s.loop=true;s.playbackRate.value=1+d.pitch/100;s.connect(d.nodes.gain);s.start(0,d.position%d.buffer.duration);d.source=s}else synth(id)}
+function stop(id){const d=decks[id];d.playing=false;$(`#play-${id}`).classList.remove('running');$(`#play-${id}`).textContent='▶ PLAY';if(d.source){try{d.source.stop()}catch{}d.source=null}clearTimeout(d.timer)}
+function setPitch(id,v){const d=decks[id];d.pitch=+v;$(`#pitchv-${id}`).textContent=`${v>0?'+':''}${(+v).toFixed(1)}%`;$(`#bpm-${id}`).textContent=(d.track.bpm*(1+d.pitch/100)).toFixed(1);if(d.source)d.source.playbackRate.value=1+d.pitch/100}
+function scratch(id,amount){const d=decks[id];d.rotation+=amount;d.position=Math.max(0,d.position+amount*.012);$(`#platter-${id}`).style.transform=`rotate(${d.rotation}deg)`;if(d.source)d.source.playbackRate.value=Math.max(.05,Math.min(3,1+d.pitch/100+amount*.01))}
+function drawWave(id){const c=$(`#wave-${id}`),x=c.getContext('2d'),w=c.width=c.clientWidth,h=c.height=c.clientHeight;x.clearRect(0,0,w,h);const col=id==='a'? '#00e5ff':'#ff9d2e';for(let i=0;i<64;i++){const b=(.35+.25*Math.abs(Math.sin(i*.43+(id==='a'?0:1))))*h;x.fillStyle=col;x.globalAlpha=.65;x.fillRect(i*w/64,(h-b)/2,Math.max(2,w/64-3),b)}x.globalAlpha=1}
+function bindDeck(id){
+  $(`#play-${id}`).onclick=()=>decks[id].playing?stop(id):start(id);
+  $(`#cue-${id}`).onclick=()=>{stop(id);decks[id].position=0;toast(`Deck ${id.toUpperCase()} cued`)};
+  $(`#sync-${id}`).onclick=()=>{const other=id==='a'?'b':'a',target=decks[other].track.bpm*(1+decks[other].pitch/100),pct=((target/decks[id].track.bpm)-1)*100;$(`#pitch-${id}`).value=Math.max(-20,Math.min(20,pct));setPitch(id,$(`#pitch-${id}`).value);toast(`Deck ${id.toUpperCase()} synced`)};
+  $(`#pull-${id}`).onclick=()=>{fx('rewind');scratch(id,-360);toast(`Deck ${id.toUpperCase()} pull-up`)};
+  $(`#pitch-${id}`).oninput=e=>setPitch(id,e.target.value);
+  $(`.file-${id}`).onchange=async e=>{const file=e.target.files[0];if(!file)return;init();try{const buf=await ac.decodeAudioData(await file.arrayBuffer()),t={id:'f'+Date.now(),title:file.name.replace(/\.[^.]+$/,''),artist:'Phone / Library',bpm:120,genre:'MY FILES',buffer:buf};tracks.unshift(t);loadTrack(t,id);renderCrate()}catch{toast('Unsupported audio file')}e.target.value=''};
+  $(`#vol-${id}`).oninput=e=>{decks[id].vol=+e.target.value;if(decks[id].nodes)decks[id].nodes.gain.gain.value=decks[id].vol};
+  $$.call(null,`.jump-${id}`).forEach(b=>b.onclick=()=>{decks[id].position=Math.max(0,decks[id].position+(+b.dataset.b)*60/decks[id].track.bpm);toast(`Beat jump ${b.dataset.b}`)});
+  let drag=false,last=0,lastT=0;
+  const platter=$(`#platter-${id}`);
+  platter.onpointerdown=e=>{init();drag=true;last=e.clientX;lastT=performance.now();platter.setPointerCapture(e.pointerId)};
+  platter.onpointermove=e=>{if(!drag)return;const now=performance.now(),dx=e.clientX-last;if(Math.abs(dx)>0){scratch(id,dx*(id==='a'?1.2:1.2));if(now-lastT>80){fx('scratch',.12);lastT=now}last=e.clientX}};
+  platter.onpointerup=()=>{drag=false;if(decks[id].source)decks[id].source.playbackRate.value=1+decks[id].pitch/100};
+  platter.onpointercancel=()=>drag=false;
+}
+
+$$('.stem-a').forEach(b=>b.onclick=()=>{const d=decks.a,s=b.dataset.stem;d.stems[s]=!d.stems[s];b.classList.toggle('on',d.stems[s]);b.classList.toggle('a',true)});
+$$('.stem-b').forEach(b=>b.onclick=()=>{const d=decks.b,s=b.dataset.stem;d.stems[s]=!d.stems[s];b.classList.toggle('on',d.stems[s]);b.classList.toggle('b',true)});
+$$('.eq-a').forEach(i=>i.oninput=()=>{decks.a.nodes[i.dataset.band].gain.value=+i.value});
+$$('.eq-b').forEach(i=>i.oninput=()=>{decks.b.nodes[i.dataset.band].gain.value=+i.value});
+$$('.cfmode').forEach(b=>b.onclick=()=>{xfMode=b.dataset.mode;$$('.cfmode').forEach(x=>x.classList.remove('on'));b.classList.add('on');crossfader()});
+$('#xf').oninput=crossfader;
+$('#autofade').onclick=()=>{xfMode='smooth';let x=+$('#xf').value,target=x<.5?1:0,start=x,i=0,t=setInterval(()=>{i++;x=start+(target-start)*(i/40);$('#xf').value=x.toFixed(2);crossfader();if(i>=40){clearInterval(t);toast(`Faded to Deck ${target?'B':'A'}`)}},75)};
+
+const padNames=['airhorn','laser','siren','subdrop','scratch','snare','rewind','kick'];
+$('#pads').innerHTML=['📢 AIR HORN','⚡ LASER','🚨 SIREN','💥 SUB DROP','💿 SCRATCH','🥁 SNARE','⏪ REWIND','🔊 BASS KICK'].map((n,i)=>`<button class="pad" data-fx="${padNames[i]}">${n}</button>`).join('');
+$$('.pad').forEach(p=>p.onclick=()=>fx(p.dataset.fx,.32));
+
+const sfxNames=['Dancehall Horn','Dub Siren','Laser Zap','Trap Drop','Vinyl Scratch','Snare Roll','Club Kick','Tape Rewind','Mega Siren','Bass Boom'];
+let sfxFilter='';
+function renderSfx(){const q=$('#sfxsearch').value.toLowerCase()||sfxFilter;$('#sfx').innerHTML=sfxNames.map((n,i)=>`<button class="sfxbutton" data-i="${i}">${n}</button>`).filter(x=>x.toLowerCase().includes(q)).join('');$$('.sfxbutton').forEach(b=>b.onclick=()=>fx(padNames[+b.dataset.i%padNames.length],.26))}
+$('#sfxsearch').oninput=renderSfx;
+
+function renderCrate(){
+ $('#crate').innerHTML=tracks.map(t=>`<div class="track"><div><div class="trackname">${t.title}</div><div class="tracksub">${t.artist} • ${t.bpm} BPM • ${t.genre}</div></div><div class="load"><button class="btn" style="color:var(--a)" onclick="loadTrack(tracks.find(x=>x.id==='${t.id}'),'a')">A</button><button class="btn" style="color:var(--b)" onclick="loadTrack(tracks.find(x=>x.id==='${t.id}'),'b')">B</button></div></div>`).join('');
+}
+$('#files').onchange=async e=>{init();for(const file of [...e.target.files])try{const buf=await ac.decodeAudioData(await file.arrayBuffer());tracks.unshift({id:'f'+Date.now()+Math.random(),title:file.name.replace(/\.[^.]+$/,''),artist:'Phone / Library',bpm:120,genre:'MY FILES',buffer:buf});toast(`Added ${file.name}`)}catch{toast(`Unsupported: ${file.name}`)}renderCrate();e.target.value=''};
+
+$('#viewAll').onclick=()=>{$('#decks').classList.remove('hidden');$('#box').classList.remove('hidden')};
+$('#viewDecks').onclick=()=>{$('#decks').classList.remove('hidden');$('#box').classList.add('hidden')};
+$('#viewBox').onclick=()=>{$('#decks').classList.add('hidden');$('#box').classList.remove('hidden')};
+$('#record').onclick=()=>{init();if(!recording){if(!recDest){toast('Recording unavailable');return}chunks=[];recorder=new MediaRecorder(recDest.stream);recorder.ondataavailable=e=>e.data.size&&chunks.push(e.data);recorder.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:'audio/webm'}));a.download=`djay-mix-${Date.now()}.webm`;a.click();toast('Mix downloaded')};recorder.start();recording=true;$('#record').classList.add('on');$('#record').textContent='STOP'}else{recorder.stop();recording=false;$('#record').classList.remove('on');$('#record').textContent='REC'}};
+
+let promptInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstall=e;$('#install').hidden=false});
+$('#install').onclick=async()=>{if(promptInstall){promptInstall.prompt();await promptInstall.userChoice;$('#install').hidden=true}else toast('Use browser Add to Home Screen')};
+
+function animate(){['a','b'].forEach(id=>{const d=decks[id];if(d.playing){d.rotation=(d.rotation+1.8*(1+d.pitch/100))%360;$(`#platter-${id}`).style.transform=`rotate(${d.rotation}deg)`;d.position+=1/60}drawWave(id)});requestAnimationFrame(animate)}
+addEventListener('load',()=>{['a','b'].forEach(bindDeck);['a','b'].forEach(drawWave);renderCrate();renderSfx();animate();if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js')});
+</script>
+</body>
+</html>
